@@ -1,0 +1,1107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Oro Digital School – Learning and Messaging</title>
+<meta name="theme-color" content="#1b7f3b">
+<meta name="description" content="Oro Digital School - video lessons for Grade 9-12 students">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E%F0%9F%93%9A%3C/text%3E%3C/svg%3E">
+<style>
+:root{--bg:#f7faf7;--card:#fff;--text:#18261c;--muted:#5b6b5f;--brand:#1b7f3b;--border:#dbe5dc;--err:#c0392b}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1a13;--card:#16241b;--text:#e8f1ea;--muted:#9bb0a0;--brand:#3cc267;--border:#27382c;--err:#ff7b6b}}
+*{box-sizing:border-box}
+:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+#toast{display:none;position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--text);color:var(--bg);padding:10px 16px;border-radius:10px;z-index:99;max-width:90%;font-size:.9rem}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.5}
+header{position:sticky;top:0;background:var(--card);border-bottom:1px solid var(--border);z-index:5}
+.wrap{max-width:900px;margin:0 auto;padding:0 14px}
+nav{display:flex;align-items:center;justify-content:space-between;height:56px;gap:8px}
+.logo{font-weight:800;color:var(--brand)}
+.hide{display:none!important}
+.card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px;margin:14px 0}
+.btn{background:var(--brand);color:#fff;border:0;border-radius:8px;padding:10px 16px;font-size:.95rem;font-weight:600;cursor:pointer}
+.btn:disabled{opacity:.6;cursor:wait}
+.btn.alt{background:transparent;color:var(--brand);border:1px solid var(--brand)}
+.btn.del{background:var(--err);color:#fff}
+.btn.sm{padding:6px 11px;font-size:.85rem}
+.tabs{display:flex;gap:6px;margin-bottom:8px}
+.tabs{flex-wrap:wrap}.tabs button{flex:1 1 40%;min-width:110px}
+label{display:block;font-weight:600;margin:10px 0 4px;font-size:.9rem}
+input,select{width:100%;padding:10px;border:1px solid var(--border);border-radius:8px;background:var(--bg);color:var(--text);font-size:1rem}
+.err{color:var(--err);font-size:.82rem;min-height:1em}
+.msg{margin-top:10px;padding:10px;border-radius:8px;font-weight:600;display:none}
+.msg.ok{display:block;background:rgba(27,127,59,.15);color:var(--brand)}
+.msg.bad{display:block;background:rgba(192,57,43,.15);color:var(--err)}
+.ov{position:absolute;top:0;left:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:0}
+.drop{display:block;border:2px dashed var(--border);border-radius:12px;padding:22px 12px;text-align:center;color:var(--muted);cursor:pointer;margin-top:4px}
+.drop.over{border-color:var(--brand);color:var(--brand)}
+.drop b{color:var(--text);display:block;word-break:break-all}
+progress{width:100%;height:14px;margin-top:10px}
+details{background:var(--card);border:1px solid var(--border);border-radius:14px;margin:12px 0;padding:4px 14px}
+summary{font-weight:700;font-size:1.05rem;padding:10px 0;cursor:pointer;color:var(--brand)}
+.vid{border-top:1px solid var(--border);padding:12px 0}
+.vid h4{margin:0 0 2px}
+.meta{color:var(--muted);font-size:.82rem;margin-bottom:8px}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+video{width:100%;max-height:60vh;border-radius:8px;background:#000;margin-top:8px}
+.empty{color:var(--muted);padding:8px 0 12px;font-size:.9rem}
+.chk{display:flex;align-items:center;gap:10px;font-weight:600;margin:8px 0;padding:10px;border:1px solid var(--border);border-radius:8px;cursor:pointer}
+.chk input{width:auto;margin:0}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:10px 0}
+.pick{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:20px 10px;text-align:center;font-weight:700;font-size:1.05rem;color:var(--text);cursor:pointer;font-family:inherit}
+.pick small{display:block;font-weight:400;color:var(--muted);margin-top:4px;font-size:.8rem}
+.pick.mine{border:2px solid var(--brand)}
+.crumb{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:14px 0 4px}
+.crumb h3{flex-basis:100%;margin:6px 0 0;font-size:1.1rem}
+.btn.alt.done{background:var(--brand);color:#fff}
+.editbox{border:1px solid var(--border);border-radius:10px;padding:4px 12px 12px;margin-top:8px;background:var(--bg)}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 10px}.bar input{flex:2;min-width:140px}.bar select{flex:1;min-width:110px}
+.prog{height:6px;background:var(--border);border-radius:4px;margin-top:8px;overflow:hidden}.prog i{display:block;height:100%;background:var(--brand)}
+.pay{border:2px solid var(--brand);border-radius:12px;padding:12px;margin-top:14px;background:rgba(27,127,59,.07)}
+.pay .num{font-size:1.4rem;font-weight:800;color:var(--brand);letter-spacing:1px;user-select:all}
+.badge{display:inline-block;font-size:.75rem;font-weight:700;padding:2px 8px;border-radius:20px;margin-left:6px;vertical-align:middle}
+.badge.pending{background:#f5b041;color:#3d2a00}.badge.approved{background:var(--brand);color:#fff}.badge.rejected{background:var(--err);color:#fff}
+.quiz{border-top:1px solid var(--border);padding:12px 0}
+.quiz h4{margin:0 0 6px}
+.qframe{width:100%;height:75vh;border:0;border-radius:8px;margin-top:8px;background:#fff}
+.intro h2{margin:0 0 4px;font-size:1.3rem;color:var(--brand)}
+.intro h3{margin:18px 0 8px;font-size:1.05rem}
+.intro .sub{color:var(--muted);margin:0 0 6px}
+.steps{list-style:none;padding:0;margin:0;counter-reset:s}
+.steps li{counter-increment:s;position:relative;padding:8px 0 8px 40px;border-top:1px solid var(--border)}
+.steps li:first-child{border-top:0}
+.steps li::before{content:counter(s);position:absolute;left:0;top:8px;width:28px;height:28px;border-radius:50%;background:var(--brand);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:.9rem}
+.steps li small{display:block;color:var(--muted)}
+.bens{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.ben{border:1px solid var(--border);border-radius:12px;padding:12px;background:var(--bg)}
+.ben b{display:block;margin-bottom:2px}
+.ben span{color:var(--muted);font-size:.88rem}
+textarea{width:100%;padding:10px;border:1px solid var(--border);border-radius:8px;background:var(--card);color:var(--text);font:inherit;min-height:64px;resize:vertical}
+.badge.trial{background:#5dade2;color:#052a45}
+.cbox{border:1px solid var(--border);border-radius:10px;padding:6px 12px 12px;margin-top:8px;background:var(--bg)}
+.cm{border-top:1px solid var(--border);padding:8px 0}.cm:first-child{border-top:0}
+.cm .who{font-weight:700;font-size:.88rem}.cm .txt{white-space:pre-wrap;word-break:break-word;margin:2px 0}
+.cm .rp{margin:6px 0 0 10px;padding:8px 10px;border-left:3px solid var(--brand);background:rgba(27,127,59,.08);border-radius:6px}
+footer{text-align:center;color:var(--muted);font-size:.8rem;padding:18px 0 28px}
+noscript{display:block;padding:16px;text-align:center;color:var(--err)}
+</style>
+</head>
+<body>
+<header><div class="wrap"><nav>
+<span class="logo">📚 Oro Digital School</span>
+<span style="display:flex;align-items:center;gap:6px"><span id="who" class="meta"></span><button id="pwBtn" class="btn alt sm hide" title="Change password">🔑</button><button id="outBtn" class="btn alt sm hide">Log out</button></span>
+</nav></div></header>
+
+<main class="wrap">
+<noscript>Please turn on JavaScript to use Oro Digital School.</noscript>
+
+<div id="boot" class="card">Loading…</div>
+
+<section id="intro" class="card intro hide">
+<h2>Welcome to Oro Digital School</h2>
+<p class="sub">Video lessons and quizzes for Grade 9–12 students in English, Physics, Chemistry and Mathematics.<br><i>Baga gara Oro Digital School dhuftan. Barumsa viidiyoo fi gaaffii kutaa 9–12f.</i></p>
+
+<h3>✨ Why study with us? (Faayidaa)</h3>
+<div class="bens">
+<div class="ben"><b>🎬 Video lessons</b><span>Watch clear lessons for your grade and subjects, as many times as you need.</span></div>
+<div class="ben"><b>📱 Learn on your phone</b><span>Works in Chrome on any phone, tablet or computer. Study at home, any time.</span></div>
+<div class="ben"><b>📝 Quizzes after lessons</b><span>Answer Google Form quizzes under each subject to check what you learned.</span></div>
+<div class="ben"><b>✅ Track your progress</b><span>Mark videos as watched and see how much of each subject you have finished.</span></div>
+<div class="ben"><b>🎯 Only what you need</b><span>You see lessons for your own grade and the subjects you chose, organized and easy to find.</span></div>
+<div class="ben"><b>🔒 Safe, private account</b><span>One account per National ID (FAN). Keep your account details private.</span></div>
+</div>
+
+<h3>📋 How to register (Akkaataa galmee)</h3>
+<ol class="steps">
+<li><b>Open “Student Register” below</b><small>Type your full name, email and phone number (09XXXXXXXX).</small></li>
+<li><b>Enter your National ID (FAN)</b><small>Type the 16-digit Fayda Alias Number, then take or choose a photo of the FRONT of your ID card.</small></li>
+<li><b>Choose your grade and subjects</b><small>Pick your grade (9–12) and at least one subject. You will see videos for these only.</small></li>
+<li><b>Start learning free for 15 days</b><small>After you register, log in and use all lessons of your grade and subjects free for 15 days. (Guyyaa 15 bilisaan fayyadami.)</small></li>
+<li><b>After 15 days pay 100 birr</b><small>Pay by e-Birr / Telebirr or Commercial Bank of Ethiopia (details below) and upload the screenshot inside your account.</small></li>
+<li><b>Wait for approval</b><small>The owner checks your payment. After it is approved you can keep learning.</small></li>
+</ol>
+<div id="introPay"></div>
+<p class="meta" style="margin:10px 0 0">Forgot your password? Ask the school owner to set a new one for you.</p>
+<button type="button" class="btn" id="goReg" style="margin-top:12px;width:100%">Start registration →</button>
+</section>
+
+<section id="auth" class="card hide">
+<div class="tabs" id="tabs">
+<button class="btn" data-tab="login">Log In</button>
+<button class="btn alt" data-tab="register">Student Register</button>
+<button class="btn alt" data-tab="teacher">Teacher Register</button>
+<button class="btn alt" data-tab="owner">Owner Setup</button>
+</div>
+
+<form id="login" data-pane novalidate>
+<label for="le">Email</label><input id="le" type="email" autocomplete="email">
+<label for="lw">Password</label><input id="lw" type="password" autocomplete="current-password">
+<button class="btn" style="margin-top:12px;width:100%">Log In</button>
+<p class="meta" style="margin:10px 0 0"><a href="#" id="forgot" style="color:var(--brand)">Forgot password?</a></p><div class="msg"></div>
+</form>
+
+<form id="register" data-pane class="hide" novalidate>
+<label for="rn">Full Name</label><input id="rn" autocomplete="name"><div class="err" data-f="rn"></div>
+<label for="re">Email</label><input id="re" type="email" autocomplete="email"><div class="err" data-f="re"></div>
+<label for="rp">Phone Number</label><input id="rp" type="tel" placeholder="09XXXXXXXX"><div class="err" data-f="rp"></div>
+<label for="rid">National ID: FAN (Fayda Alias Number)</label><input id="rid" inputmode="numeric" autocomplete="off" placeholder="16-digit FAN" maxlength="24"><div class="err" data-f="rid"></div>
+<div class="meta" id="idHint">📷 After you type all 16 digits, the buttons “Take photo” and “Choose from gallery” appear here.</div>
+<div id="idPhotoBox" class="hide">
+<label>Photo of the FRONT of your National ID</label>
+<div class="row"><button type="button" class="btn alt sm" id="camBtn">📷 Take photo</button><input id="rc" type="file" accept="image/*" capture="environment" class="hide"><span class="btn alt sm" style="position:relative;overflow:hidden;display:inline-block">🖼 Choose from gallery<input id="rf" type="file" accept="image/*" class="ov"></span></div>
+<img id="rprev" class="hide" alt="National ID preview" style="max-width:100%;max-height:200px;border-radius:8px;margin-top:8px">
+<div class="err" data-f="rimg"></div>
+</div>
+<label for="rw">Password</label><input id="rw" type="password" autocomplete="new-password" placeholder="At least 6 characters"><div class="err" data-f="rw"></div>
+<label for="rw2">Confirm Password</label><input id="rw2" type="password" autocomplete="new-password"><div class="err" data-f="rw2"></div>
+<label for="rg">Grade</label><select id="rg"><option value="">Select grade</option><option>9</option><option>10</option><option>11</option><option>12</option></select><div class="err" data-f="rg"></div>
+<label>Subjects (choose at least one)</label>
+<label class="chk"><input type="checkbox" name="rsub" value="English"> 📖 English</label>
+<label class="chk"><input type="checkbox" name="rsub" value="Physics"> ⚛️ Physics</label>
+<label class="chk"><input type="checkbox" name="rsub" value="Chemistry"> 🧪 Chemistry</label>
+<label class="chk"><input type="checkbox" name="rsub" value="Mathematics"> ➗ Mathematics</label>
+<div class="err" data-f="rs"></div>
+<div class="pay"><b>🎁 Free for 15 days</b><p class="meta" style="margin:6px 0 0">No payment is needed now. Use all your lessons free for 15 days. After that you pay 100 birr (details are inside your account) and the owner approves it. (Guyyaa 15 bilisaan fayyadami; booda Birr 100 kaffali.)</p></div>
+<button class="btn" id="regBtn" style="margin-top:12px;width:100%">Create Student Account</button><div class="msg"></div>
+</form>
+
+<form id="teacher" data-pane class="hide" novalidate>
+<p class="meta"><b>Teacher registration.</b> Only teachers whose email was added by the school owner can register. Use that same email and choose a strong password (at least 8 characters, with letters and numbers).</p>
+<label for="te">Teacher Email</label><input id="te" type="email" autocomplete="email"><div class="err" data-f="te"></div>
+<label for="tp">Password</label><input id="tp" type="password" autocomplete="new-password" placeholder="At least 8 characters, letters and numbers"><div class="err" data-f="tp"></div>
+<label for="tp2">Confirm Password</label><input id="tp2" type="password" autocomplete="new-password"><div class="err" data-f="tp2"></div>
+<button class="btn" style="margin-top:12px;width:100%">Create Teacher Account</button><div class="msg"></div>
+</form>
+
+<form id="owner" data-pane class="hide" novalidate>
+<p class="meta"><b>One-time owner setup.</b> Only the school owner can create the owner account. Choose your own password. It can be done only once.</p>
+<label for="oe">Owner Email</label><input id="oe" type="email" value="hamdiihusseen0@gmail.com" readonly autocomplete="email"><div class="err" data-f="oe"></div>
+<label for="op">Password</label><input id="op" type="password" autocomplete="new-password" placeholder="At least 8 characters, letters and numbers"><div class="err" data-f="op"></div>
+<label for="op2">Confirm Password</label><input id="op2" type="password" autocomplete="new-password"><div class="err" data-f="op2"></div>
+<button class="btn" style="margin-top:12px;width:100%">Create Owner Account</button><div class="msg"></div>
+</form>
+</section>
+
+
+
+<div id="camBox" class="hide" style="position:fixed;inset:0;background:#000;z-index:100;display:flex;flex-direction:column">
+<video id="camVid" autoplay playsinline muted style="flex:1;min-height:0;width:100%;object-fit:contain;background:#000"></video>
+<div style="color:#fff;text-align:center;font-size:.85rem;padding:6px 12px">Put the FRONT of your National ID inside the screen. Good light, no glare.</div>
+<div class="row" style="justify-content:center;padding:10px 12px calc(16px + env(safe-area-inset-bottom,0px))"><button type="button" class="btn" id="camSnap">📸 Capture</button><button type="button" class="btn alt" id="camCancel" style="color:#fff;border-color:#fff">Cancel</button></div>
+</div>
+
+<section id="pwCard" class="card hide">
+<h3 style="margin-top:0">Change password</h3>
+<form id="pwForm" novalidate>
+<label for="pc0">Current password</label><input id="pc0" type="password" autocomplete="current-password">
+<label for="pc1">New password</label><input id="pc1" type="password" autocomplete="new-password" placeholder="Students: 6+ characters. Owner/teachers: 8+ with letters and numbers">
+<label for="pc2">Confirm new password</label><input id="pc2" type="password" autocomplete="new-password">
+<div class="row" style="margin-top:12px"><button class="btn">Save password</button><button type="button" class="btn alt" id="pcClose">Close</button></div><div class="msg"></div>
+</form>
+<form id="emForm" class="hide" novalidate style="border-top:1px solid var(--border);margin-top:18px;padding-top:4px">
+<h3 style="margin:10px 0 0">Change owner email</h3>
+<label for="em1">New owner email</label><input id="em1" type="email" autocomplete="email">
+<label for="em0">Current password (to confirm)</label><input id="em0" type="password" autocomplete="current-password">
+<button class="btn" style="margin-top:12px">Save email</button><div class="msg"></div>
+</form>
+</section>
+
+<section id="ownerTest" class="card hide"><b>🧪 Test the student side</b><p class="meta" style="margin:4px 0 8px">Register a test student without logging out (use an email different from the owner email). Then log out and log in as that student to check the free trial, payment and comments.</p><button type="button" class="btn alt sm" id="testBtn">Register as a student (test)</button> <button type="button" class="btn alt sm" id="ownerTeacherRegBtn">Register a teacher without logging out</button></section>
+<section id="upload" class="card hide">
+<h3 style="margin-top:0">Add Video (Owner only)</h3>
+<form id="upForm" novalidate>
+<div class="row"><div style="flex:1;min-width:120px"><label for="ug">Grade</label><select id="ug"><option>9</option><option>10</option><option>11</option><option>12</option></select></div>
+<div style="flex:2;min-width:160px"><label for="us">Subject</label><select id="us"><option>English</option><option>Physics</option><option>Chemistry</option><option>Mathematics</option></select></div></div>
+<label for="ut">Video Title</label><input id="ut">
+<label for="uy">YouTube link (Unlisted)</label><input id="uy" type="url" placeholder="https://youtu.be/XXXXXXXXXXX" autocomplete="off">
+<p class="meta" style="margin:8px 0 0">Upload the video to YouTube as <b>Unlisted</b> (with “Allow embedding” on), then paste its link here.</p>
+<button class="btn" id="upBtn" style="margin-top:12px">Add Video</button><div class="msg" id="upMsg"></div>
+</form>
+</section>
+
+<section id="qupload" class="card hide">
+<h3 style="margin-top:0">Add Quiz – Google Form (Owner only)</h3>
+<form id="qForm" novalidate>
+<div class="row"><div style="flex:1;min-width:120px"><label for="qg">Grade</label><select id="qg"><option>9</option><option>10</option><option>11</option><option>12</option></select></div>
+<div style="flex:2;min-width:160px"><label for="qs">Subject</label><select id="qs"><option>English</option><option>Physics</option><option>Chemistry</option><option>Mathematics</option></select></div></div>
+<label for="qt">Quiz Title</label><input id="qt" placeholder="e.g. Chapter 1 Quiz">
+<label for="qu">Google Form link</label><input id="qu" type="url" placeholder="https://forms.gle/… or https://docs.google.com/forms/…" autocomplete="off">
+<p class="meta" style="margin:8px 0 0">In Google Forms press <b>Send → 🔗 link</b>, copy it and paste it here. The quiz appears under the videos of that grade and subject.</p>
+<button class="btn" id="qBtn" style="margin-top:12px">Post Quiz</button><div class="msg"></div>
+</form>
+</section>
+
+<div id="trialBar" class="card hide" style="border-color:var(--brand)"></div>
+<section id="payCard" class="card hide"><h3 id="payTitle" style="margin-top:0"></h3><p id="payText" class="meta"></p><div id="payHost"></div>
+<form id="payForm" novalidate><label>Payment screenshot</label>
+<span class="btn alt sm" style="position:relative;overflow:hidden;display:inline-block">🖼 Upload screenshot<input id="payFile" type="file" accept="image/*" class="ov"></span>
+<img id="payPrev" class="hide" alt="Payment screenshot preview" style="max-width:100%;max-height:260px;border-radius:8px;margin-top:8px;display:block">
+<div class="err" id="payErr"></div>
+<button class="btn" id="payBtn" style="margin-top:12px;width:100%">Send payment for approval</button><div class="msg"></div></form></section>
+<section id="lib" class="hide"></section>
+
+<section id="messages" class="card hide">
+<h3 style="margin-top:0">Messages</h3>
+<p class="meta">Communicate directly with the school owner, teachers, and students. Messages are shown in English.</p>
+<div id="msgContactWrap"><label for="msgContact">Conversation</label><select id="msgContact"><option value="">Loading conversations…</option></select></div>
+<div id="msgThread" class="cbox" style="min-height:90px;max-height:360px;overflow:auto"><div class="empty">Choose a conversation to view messages.</div></div>
+<form id="msgForm" style="margin-top:10px">
+<label for="msgText">Your message</label><textarea id="msgText" maxlength="2000" placeholder="Type your message here…" required></textarea>
+<div class="row" style="margin-top:8px"><button class="btn" id="msgSend">Send Message</button><span class="meta">Maximum 2,000 characters</span></div><div class="msg" id="msgNotice"></div>
+</form>
+</section>
+<section id="users" class="hide"><details><summary id="usum">Students</summary>
+<div class="bar"><input id="usearch" type="search" placeholder="Search name, email, phone, FAN…"><select id="ugrade"><option value="">All grades</option><option>9</option><option>10</option><option>11</option><option>12</option></select><select id="ustatus"><option value="">All status</option><option value="pending">⏳ Waiting for payment check</option><option value="trial">🆓 Free trial</option><option value="approved">✓ Approved</option><option value="rejected">✕ Rejected</option></select></div>
+<div id="ulist"></div></details></section>
+
+<section id="teachers" class="hide"><details><summary id="tsum">Teachers</summary>
+<form id="tAddForm" novalidate>
+<label for="tae">Add a teacher email</label>
+<div class="row"><input id="tae" type="email" autocomplete="off" placeholder="teacher@example.com" style="flex:1;min-width:180px"><button class="btn sm" id="taBtn">Add teacher</button></div>
+<p class="meta" style="margin:8px 0 0">Only emails added here can create a teacher account (Teacher Register tab). Teachers can add and edit their own videos and quizzes and reply to comments. They cannot see students, payments or other teachers.</p>
+<div class="msg"></div>
+</form>
+<div id="tlist"></div></details></section>
+</main>
+<footer>© Oro Digital School</footer>
+
+<script>
+const $=id=>document.getElementById(id);
+const GR=['9','10','11','12'];
+const SUBJ=['English','Physics','Chemistry','Mathematics'];
+const SICON={English:'📖',Physics:'⚛️',Chemistry:'🧪',Mathematics:'➗'};
+let payOpen=false,testOpen=false,teacherRegOpen=false,idBlob=null,payBlob=null,quizAll=[],sess=null,libAll=[],nav={g:null,s:null,q:''},ownerExists=false,usersAll=[];
+
+/* ---------- talk to the server (api.php) ---------- */
+/* ===== DEMO MODE: fake server inside this page (no PHP/MySQL). Data resets on reload. ===== */
+
+const OWNER_EMAIL='hamdiihusseen0@gmail.com',TRIAL_DAYS=15,DAY=86400,FEE=100,PAY_NAME='Hamdi Husen',EBIRR='0986252851',CBE='1000513261172';
+const trialEnd=u=>u.ts+TRIAL_DAYS*DAY;
+/* ---------- security helpers ---------- */
+const PW_RULE='Password must be at least 8 characters and include letters and numbers.';
+const strongPw=p=>typeof p==='string'&&p.length>=8&&p.length<=128&&/[A-Za-z]/.test(p)&&/\d/.test(p);
+const hex=a=>Array.from(new Uint8Array(a),x=>x.toString(16).padStart(2,'0')).join('');
+function rnd(n){const a=new Uint8Array(n);if(window.crypto&&crypto.getRandomValues)crypto.getRandomValues(a);else for(let i=0;i<n;i++)a[i]=Math.floor(Math.random()*256);return hex(a);}
+async function pwHash(salt,pw){
+  if(window.crypto&&crypto.subtle){
+    try{
+      const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveBits']);
+      return 'p1:'+hex(await crypto.subtle.deriveBits({name:'PBKDF2',salt:new TextEncoder().encode(salt),iterations:150000,hash:'SHA-256'},k,256));
+    }catch(e){}
+  }
+  let h=5381,t=salt+':'+pw;for(let r=0;r<2000;r++)for(let i=0;i<t.length;i++)h=((h<<5)+h+t.charCodeAt(i))|0;
+  return 'f1:'+(h>>>0).toString(16);
+}
+async function setPw(u,pw){u.salt=rnd(16);u.pass=await pwHash(u.salt,String(pw));}
+async function pwOk(u,pw){pw=String(pw==null?'':pw);
+  if(!u.salt){if(u.pass!==pw)return false;await setPw(u,pw);return true;} /* old plain password: check once, then store it hashed */
+  return (await pwHash(u.salt,pw))===u.pass;}
+
+const hasAcc=u=>u.role==='owner'||u.role==='teacher'||u.status==='approved'||Date.now()/1000<trialEnd(u);
+const D={uid:null,nid:100,blocked:[],w:{},teachers:[],fails:{},users:[
+ 
+ {id:2,role:'student',name:'Demo Student',email:'student@demo.com',phone:'0911223344',fan:'1234567890123456',grade:'12',subjects:['English','Mathematics'],pass:'student123',status:'approved',ts:1764900000}],
+ quizzes:[],comments:[],
+ videos:[
+ {id:1,grade:'12',subject:'Mathematics',title:'Limits and Continuity – Part 1',youtube_id:'M7lc1UVf-VE',ts:1764800000},
+ {id:2,grade:'12',subject:'Mathematics',title:'Derivatives – Basic Rules',youtube_id:'M7lc1UVf-VE',ts:1764850000},
+ {id:3,grade:'12',subject:'English',title:'Reading Comprehension Tips',youtube_id:'M7lc1UVf-VE',ts:1764860000},
+ {id:4,grade:'12',subject:'Physics',title:'Vectors and Scalars',youtube_id:'M7lc1UVf-VE',ts:1764870000},
+ {id:5,grade:'11',subject:'Chemistry',title:'Acid–Base Equilibria',youtube_id:'M7lc1UVf-VE',ts:1764880000}]};
+try{const sv=JSON.parse(localStorage.getItem('ods_offline_demo_v2')||'null');if(sv&&sv.users)Object.assign(D,sv,{uid:null});}catch(e){}
+if(!Array.isArray(D.quizzes))D.quizzes=[];
+if(!Array.isArray(D.comments))D.comments=[];
+if(!Array.isArray(D.messages))D.messages=[];
+if(!Array.isArray(D.teachers))D.teachers=[];
+if(!D.fails||typeof D.fails!=='object')D.fails={};
+D.users.forEach(u=>{if(u.role==='student'&&!u.status)u.status='approved';});
+const saveD=()=>{try{localStorage.setItem('ods_offline_demo_v2',JSON.stringify(D));}catch(e){alert('Could not save: browser storage is full.');}};
+async function api(a,b,f){try{return await apiRaw(a,b,f);}finally{saveD();}}
+async function apiRaw(a,b,f){
+  await new Promise(r=>setTimeout(r,60));
+  b=b||{};const E=m=>{throw new Error(m);};
+  const me=()=>D.users.find(u=>u.id===D.uid)||null,need=()=>me()||E('Please log in first.'),acc=()=>{const u=need();if(!hasAcc(u))E('Your free trial has ended. Please pay 100 birr and wait for the owner to approve your payment.');return u;};
+  const own=()=>{const u=need();if(u.role!=='owner')E('Owner only.');return u;};
+  const isS=u=>u.role==='owner'||u.role==='teacher';
+  const staff=()=>{const u=need();if(!isS(u))E('Only the owner and teachers can do this.');return u;};
+  const canEd=(u,x)=>u.role==='owner'||(u.role==='teacher'&&x.by===u.id);
+  const nowS=()=>Math.floor(Date.now()/1000);
+  const lock=k=>{const f=D.fails[k];if(f&&f.until&&Date.now()<f.until)E('Too many wrong attempts. Please wait '+Math.ceil((f.until-Date.now())/60000)+' minute(s) and try again.');};
+  const fail=k=>{const f=D.fails[k]||(D.fails[k]={n:0,until:0});if(f.until&&Date.now()>=f.until){f.n=0;f.until=0;}f.n++;if(f.n>=5){f.until=Date.now()+5*60000;f.n=0;}};
+  const clr=k=>{delete D.fails[k];};
+  const cleanMail=v=>String(v||'').trim().toLowerCase();
+  const pub=u=>({id:u.id,role:u.role,name:u.name,email:u.email,grade:u.grade,subjects:u.subjects,status:u.status,access:hasAcc(u),trial_left:u.role==='student'?Math.max(0,Math.ceil((trialEnd(u)-Date.now()/1000)/DAY)):0});
+  const vok=(u,id)=>{const v=D.videos.find(x=>x.id===id);if(!v||(!isS(u)&&!(v.grade===u.grade&&u.subjects.includes(v.subject))))E('Video not found.');};
+  const ytid=s=>{s=(s||'').trim();if(/^[A-Za-z0-9_-]{11}$/.test(s))return s;const m=s.match(/(?:youtu\.be\/|youtube(?:-nocookie)?\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/|v\/))([A-Za-z0-9_-]{11})/i);return m?m[1]:null;};
+  const vcheck=()=>{if(!GR.includes(String(b.grade))||!SUBJ.includes(b.subject))E('Choose grade and subject.');
+    if(!String(b.title||'').trim()||b.title.length>200)E('Enter a video title.');const y=ytid(b.url);if(!y)E('This is not a valid YouTube link.');return y;};
+  switch(a){
+  case 'me':{const u=me();return{ok:true,user:u?pub(u):null,owner_exists:D.users.some(x=>x.role==='owner')};}
+  case 'register':{
+    const g=k=>String(f.get(k)||'').trim(),name=g('name'),email=g('email').toLowerCase(),phone=g('phone').replace(/^\+251/,'0'),fan=g('fan').replace(/[\s-]/g,''),grade=g('grade'),pw=String(f.get('password')||''),subs=f.getAll('subjects[]');
+    if(name.length<3)E('Enter your full name.');if(!/^\S+@\S+\.\S+$/.test(email)||email===OWNER_EMAIL)E('Enter a valid email address.');
+    if(D.teachers.some(t=>t.email===email))E('This email cannot be used for a student account. Please use another email.');
+    if(!/^09\d{8}$/.test(phone))E('Enter a valid phone number (09XXXXXXXX).');if(!/^\d{16}$/.test(fan))E('Enter your correct 16-digit FAN.');
+    if(!GR.includes(grade))E('Select your grade.');if(!subs.length)E('Choose at least one subject.');if(pw.length<6)E('Password must be at least 6 characters.');
+    if(!f.get('idphoto'))E('Please add a clear photo of your National ID (max 5 MB).');
+    
+    if(D.users.some(u=>u.email===email))E('This email is already registered.');
+    if(D.users.some(u=>u.fan===fan)||D.blocked.includes(fan))E('This National ID (FAN) is already registered. One FAN can have only one account.');
+    const durl=bl=>new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.readAsDataURL(bl);});
+    const nu={id:D.nid++,role:'student',name,email,phone,fan,grade,subjects:subs,pass:null,photo:await durl(f.get('idphoto')),payshot:null,status:'trial',ts:nowS()};await setPw(nu,pw);D.users.push(nu);return{ok:true};}
+  case 'login':{const em=cleanMail(b.email),k='l:'+em;lock(k);const u=D.users.find(x=>x.email===em);
+    if(!u&&D.teachers.some(t=>t.email===em)){const er=new Error('This email was approved by the owner. Please finish your registration in the “Teacher Register” tab and choose your password.');er.code='teacher_setup';throw er;}
+    if(!u||!(await pwOk(u,b.password))){fail(k);E('Incorrect email or password.');}
+    clr(k);D.uid=u.id;return{ok:true,user:pub(u)};}
+  case 'teacher_register':{const previousUid=D.uid;const em=cleanMail(b.email),pw=String(b.password||'');lock('t:dev');
+    const al=D.teachers.find(t=>t.email===em);
+    if(!al||D.users.some(x=>x.email===em)){fail('t:dev');E(al?'This teacher account is already registered. Please log in.':'This email was not added by the school owner. Ask the owner to add your email first.');}
+    if(!strongPw(pw))E(PW_RULE);
+    const nm=em.split('@')[0];if(nm.length>=4&&pw.toLowerCase().includes(nm))E('Password must not contain your email name.');
+    const t={id:D.nid++,role:'teacher',name:'Teacher',email:em,grade:null,subjects:[],pass:null,status:'approved',ts:nowS()};await setPw(t,pw);D.users.push(t);clr('t:dev');D.uid=previousUid;return{ok:true,registered:true};}
+  case 'teachers':{own();return{ok:true,teachers:D.teachers.map(t=>({id:t.id,email:t.email,ts:t.ts,registered:D.users.some(x=>x.role==='teacher'&&x.email===t.email)})).sort((x,y)=>y.ts-x.ts)};}
+  case 'teacher_add':{own();const em=cleanMail(b.email);if(!/^\S+@\S+\.\S+$/.test(em)||em.length>120)E('Enter a valid teacher email address.');
+    if(D.teachers.some(t=>t.email===em))E('This teacher email is already added.');if(D.users.some(x=>x.email===em))E('This email is already used by another account.');
+    D.teachers.push({id:D.nid++,email:em,ts:nowS()});return{ok:true};}
+  case 'teacher_remove':{own();const t=D.teachers.find(x=>x.id===b.id);if(!t)E('Teacher not found.');
+    D.users=D.users.filter(x=>!(x.role==='teacher'&&x.email===t.email));D.teachers=D.teachers.filter(x=>x!==t);return{ok:true};}
+  case 'teacher_password':{own();const t=D.teachers.find(x=>x.id===b.id);const u=t&&D.users.find(x=>x.role==='teacher'&&x.email===t.email);
+    if(!u)E('This teacher has not registered yet.');if(!strongPw(String(b.password||'')))E(PW_RULE);await setPw(u,b.password);return{ok:true};}
+  case 'owner_email':{const u=own();lock('p:'+u.id);if(!(await pwOk(u,b.current))){fail('p:'+u.id);E('Your current password is not correct.');}clr('p:'+u.id);
+    const em=cleanMail(b.email);if(em!==OWNER_EMAIL)E('The owner email is fixed as '+OWNER_EMAIL+'.');
+    if(D.users.some(x=>x.email===em&&x.id!==u.id)||D.teachers.some(t=>t.email===em))E('This email is already used by another account.');
+    u.email=em;return{ok:true,user:pub(u)};}
+  case 'quizzes':{const u=acc();return{ok:true,quizzes:D.quizzes.filter(q=>isS(u)||(q.grade===u.grade&&u.subjects.includes(q.subject))).map(q=>({...q,can_edit:canEd(u,q)})).sort((x,y)=>y.ts-x.ts)};}
+  case 'quiz_add':{const u=staff();if(!GR.includes(String(b.grade))||!SUBJ.includes(b.subject))E('Choose grade and subject.');
+    if(!String(b.title||'').trim()||b.title.length>200)E('Enter a quiz title.');
+    let url;try{url=new URL(String(b.url||'').trim());}catch(e){E('This is not a valid link.');}
+    if(url.protocol!=='https:'||!(url.hostname==='forms.gle'||(url.hostname==='docs.google.com'&&url.pathname.startsWith('/forms/'))))E('Paste a Google Form link (forms.gle/… or docs.google.com/forms/…).');
+    D.quizzes.push({id:D.nid++,grade:String(b.grade),subject:b.subject,title:b.title.trim(),url:url.href,by:u.id,ts:nowS()});return{ok:true};}
+  case 'quiz_delete':{const u=staff();const q=D.quizzes.find(x=>x.id===b.id);if(q&&!canEd(u,q))E('You can delete only your own uploads.');D.quizzes=D.quizzes.filter(x=>x.id!==b.id);return{ok:true};}
+  case 'student_status':{own();const u=D.users.find(x=>x.id===b.id&&x.role==='student');if(!u)E('Student not found.');
+    if(!['approved','rejected','pending'].includes(b.status))E('Bad status.');u.status=b.status;return{ok:true};}
+  case 'logout':D.uid=null;return{ok:true};
+  case 'owner_setup':{if(D.users.some(x=>x.role==='owner'))E('Owner account already exists. Please log in.');
+    const ownerEmail=String(b.email||'').trim().toLowerCase();if(ownerEmail!==OWNER_EMAIL)E('The owner email must be '+OWNER_EMAIL+'.');if(D.users.some(x=>x.email===ownerEmail))E('This email is already registered.');
+    if(D.teachers.some(t=>t.email===ownerEmail))E('This email is already used by another account.');
+    if(!strongPw(String(b.password||'')))E(PW_RULE);
+    const o={id:D.nid++,role:'owner',name:'Owner',email:ownerEmail,pass:null,grade:null,subjects:[]};await setPw(o,b.password);D.users.push(o);D.uid=o.id;return{ok:true};}
+  case 'videos':{const u=acc();const rows=D.videos.filter(v=>isS(u)||(v.grade===u.grade&&u.subjects.includes(v.subject)));
+    return{ok:true,videos:rows.map(v=>({...v,can_edit:canEd(u,v),watched:!!D.w[u.id+':'+v.id],cc:D.comments.filter(c=>c.video_id===v.id).length,cn:D.comments.filter(c=>c.video_id===v.id&&!c.reply).length})).sort((x,y)=>y.ts-x.ts)};}
+  case 'video_add':{const u=staff();const y=vcheck();D.videos.push({id:D.nid++,grade:String(b.grade),subject:b.subject,title:b.title.trim(),youtube_id:y,by:u.id,ts:nowS()});return{ok:true};}
+  case 'video_update':{const u=staff();const y=vcheck();const v=D.videos.find(x=>x.id===b.id);if(!v)E('Video not found.');if(!canEd(u,v))E('You can edit only your own uploads.');
+    Object.assign(v,{grade:String(b.grade),subject:b.subject,title:b.title.trim(),youtube_id:y});return{ok:true};}
+  case 'video_delete':{const u=staff();const v=D.videos.find(x=>x.id===b.id);if(v&&!canEd(u,v))E('You can delete only your own uploads.');D.videos=D.videos.filter(x=>x.id!==b.id);D.comments=D.comments.filter(c=>c.video_id!==b.id);return{ok:true};}
+  case 'watch':{const u=acc();if(!D.videos.some(v=>v.id===b.id))E('Video not found.');if(b.watched)D.w[u.id+':'+b.id]=1;else delete D.w[u.id+':'+b.id];return{ok:true};}
+  case 'password_change':{const u=need();const k='p:'+u.id;lock(k);if(!(await pwOk(u,b.current))){fail(k);E('Your current password is not correct.');}clr(k);
+    const np=String(b.password||'');
+    if(isS(u)){if(!strongPw(np))E(PW_RULE);}else if(np.length<6)E('The new password must be at least 6 characters.');
+    if(np===String(b.current))E('The new password must be different from the current one.');
+    await setPw(u,np);return{ok:true};}
+  case 'pay_submit':{const u=need();if(u.role!=='student')E('Only students can send a payment.');if(u.status==='approved')E('Your payment is already approved.');
+    if(!f||!f.get('payshot'))E('Please upload the screenshot of your payment.');
+    u.payshot=await new Promise(r=>{const x=new FileReader();x.onload=()=>r(x.result);x.readAsDataURL(f.get('payshot'));});u.status='pending';return{ok:true};}
+  case 'comments':{const u=acc();vok(u,b.video_id);return{ok:true,comments:D.comments.filter(c=>c.video_id===b.video_id).sort((x,y)=>x.ts-y.ts).map(c=>({id:c.id,name:c.name,text:c.text,ts:c.ts,reply:c.reply||null,mine:c.user_id===u.id}))};}
+  case 'comment_add':{const u=acc();if(u.role!=='student')E('Only students can write comments.');vok(u,b.video_id);
+    const tx=String(b.text||'').trim();if(!tx)E('Write something first.');if(tx.length>500)E('Comment is too long (max 500 characters).');
+    D.comments.push({id:D.nid++,video_id:b.video_id,user_id:u.id,name:u.name,text:tx,ts:Math.floor(Date.now()/1000),reply:null});return{ok:true};}
+  case 'comment_reply':{const u=staff();const c=D.comments.find(x=>x.id===b.id);if(!c)E('Comment not found.');const tx=String(b.text||'').trim();
+    if(tx.length>500)E('Reply is too long (max 500 characters).');c.reply=tx?{text:tx,ts:nowS(),role:u.role}:null;return{ok:true};}
+  case 'comment_delete':{const u=acc();const c=D.comments.find(x=>x.id===b.id);if(!c)E('Comment not found.');
+    if(!isS(u)&&c.user_id!==u.id)E('You can delete only your own comments.');D.comments=D.comments.filter(x=>x.id!==b.id);return{ok:true};}
+  case 'message_contacts':{
+    const u=need();
+    if(u.role==='owner'){
+      return{ok:true,contacts:D.users.filter(x=>x.role==='teacher'||x.role==='student').map(x=>({id:x.id,role:x.role,name:x.name||x.email,email:x.email,grade:x.grade}))};
+    }
+    if(u.role==='teacher'||u.role==='student'){
+      const o=D.users.find(x=>x.role==='owner');
+      return{ok:true,contacts:o?[{id:o.id,role:'owner',name:o.name||'School Owner',email:o.email}]:[]};
+    }
+    E('You are not allowed to use messages.');
+  }
+  case 'message_list':{
+    const u=need(),other=Number(b.contact_id);
+    if(!Number.isInteger(other))E('Choose a conversation.');
+    const target=D.users.find(x=>x.id===other);
+    if(!target)E('This contact is no longer available.');
+    if(u.role==='owner'?!['teacher','student'].includes(target.role):!(target.role==='owner'&&(u.role==='teacher'||u.role==='student')))E('You cannot open this conversation.');
+    return{ok:true,messages:D.messages.filter(m=>(m.from_id===u.id&&m.to_id===other)||(m.from_id===other&&m.to_id===u.id)).sort((a,b)=>a.ts-b.ts)};
+  }
+  case 'message_send':{
+    const u=need(),other=Number(b.contact_id),tx=String(b.text||'').trim();
+    if(!Number.isInteger(other))E('Choose a conversation.');
+    if(!tx)E('Write a message first.');
+    if(tx.length>2000)E('Message is too long (maximum 2,000 characters).');
+    const target=D.users.find(x=>x.id===other);
+    if(!target)E('This contact is no longer available.');
+    if(u.role==='owner'?!['teacher','student'].includes(target.role):!(target.role==='owner'&&(u.role==='teacher'||u.role==='student')))E('You cannot message this account.');
+    const m={id:D.nid++,from_id:u.id,to_id:other,from_name:u.name||u.email,from_role:u.role,text:tx,ts:nowS()};
+    D.messages.push(m);return{ok:true,message:m};
+  }
+  case 'students':own();return{ok:true,students:D.users.filter(u=>u.role==='student').map(u=>({id:u.id,name:u.name,email:u.email,phone:u.phone,fan:u.fan,grade:u.grade,subjects:u.subjects,has_photo:!!u.photo,photo:u.photo,payshot:u.payshot||null,status:u.status||'approved',ts:u.ts,trial_end:trialEnd(u)}))};
+  case 'student_password':{own();const u=D.users.find(x=>x.id===b.id&&x.role==='student');if(!u)E('Student not found.');if(String(b.password).length<6)E('The new password must be at least 6 characters.');await setPw(u,b.password);return{ok:true};}
+  case 'student_delete':{own();const u=D.users.find(x=>x.id===b.id&&x.role==='student');if(!u)E('Student not found.');
+    if(b.mode!=='reset')D.blocked.push(u.fan);D.users=D.users.filter(x=>x.id!==u.id);return{ok:true};}
+  }
+  E('Unknown action.');
+}
+function say(form,t,ok){const m=form.querySelector('.msg');m.className='msg '+(ok?'ok':'bad');m.textContent=t;}
+function ferr(k,t){document.querySelector('[data-f="'+k+'"]').textContent=t||'';}
+const mail=e=>/^\S+@\S+\.\S+$/.test(e);
+
+function showTab(t){
+  document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('alt',x.dataset.tab!==t));
+  document.querySelectorAll('[data-pane]').forEach(p=>p.classList.toggle('hide',p.id!==t));
+}
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+$('goReg').onclick=()=>{showTab('register');$('auth').scrollIntoView({behavior:'smooth'});};
+function ownerTab(){document.querySelector('[data-tab="owner"]').classList.toggle('hide',ownerExists);}
+
+/* ---------- National ID photo ---------- */
+const fanOk=t=>/^\d{16}$/.test(t)&&!/^(\d)\1{15}$/.test(t);
+const fanVal=()=>$('rid').value.replace(/[\s-]/g,'');
+function clearIdPhoto(){idBlob=null;$('rc').value='';$('rf').value='';const p=$('rprev');p.classList.add('hide');p.removeAttribute('src');}
+$('rid').addEventListener('input',()=>{const ok=fanOk(fanVal());$('idPhotoBox').classList.toggle('hide',!ok);$('idHint').classList.toggle('hide',ok);if(!ok){clearIdPhoto();ferr('rimg','');}else ferr('rid','');});
+async function toJpeg(file){
+  let bmp;
+  try{bmp=await createImageBitmap(file);}catch(e){
+    bmp=await new Promise((res,rej)=>{const im=new Image(),u=URL.createObjectURL(file);im.onload=()=>{URL.revokeObjectURL(u);res(im);};im.onerror=()=>rej(new Error('bad'));im.src=u;});
+  }
+  const w=bmp.width||bmp.naturalWidth,h=bmp.height||bmp.naturalHeight;
+  if(!w||!h)throw new Error('bad');
+  const k=Math.min(1,1400/Math.max(w,h)),cv=document.createElement('canvas');
+  cv.width=Math.round(w*k);cv.height=Math.round(h*k);
+  cv.getContext('2d').drawImage(bmp,0,0,cv.width,cv.height);
+  return await new Promise((res,rej)=>cv.toBlob(b=>b?res(b):rej(new Error('bad')),'image/jpeg',0.8));
+}
+async function pickIdPhoto(f){
+  ferr('rimg','');
+  if(!f)return;
+  if(f.type&&!f.type.startsWith('image/')){clearIdPhoto();ferr('rimg','Please choose a photo (image) file.');return;}
+  try{
+    const b=await toJpeg(f);
+    if(b.size<1500){clearIdPhoto();ferr('rimg','This photo is too small or unclear. Take a clear photo of the front of your ID.');return;}
+    idBlob=b;const p=$('rprev');p.src=URL.createObjectURL(b);p.classList.remove('hide');
+  }catch(e){clearIdPhoto();ferr('rimg','Could not read this photo. Please try again.');}
+}
+/* ---------- payment (100 birr) ---------- */
+const payBoxHtml=()=>'<div class="pay"><b>💳 Payment: '+FEE+' birr (Kaffaltii: Birr '+FEE+')</b>'
+ +'<p style="margin:8px 0 2px"><b>1. e-Birr / Telebirr</b><br>Number: <span class="num">'+EBIRR+'</span> <button type="button" class="btn alt sm" data-copy="'+EBIRR+'">Copy</button><br>Name: <b>'+PAY_NAME+'</b></p>'
+ +'<p style="margin:8px 0 2px"><b>2. Commercial Bank of Ethiopia (CBE)</b><br>Account: <span class="num">'+CBE+'</span> <button type="button" class="btn alt sm" data-copy="'+CBE+'">Copy</button><br>Name: <b>'+PAY_NAME+'</b></p>'
+ +'<p class="meta" style="margin:8px 0 0">You can also pay through <b>Telebirr</b>. Karaa <b>Telebirr</b> illee kaffaluu dandeessu.</p></div>';
+$('introPay').innerHTML=payBoxHtml();
+document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('[data-copy]');if(!b)return;const x=b.dataset.copy;
+  try{await navigator.clipboard.writeText(x);b.textContent='Copied ✓';}catch(err){b.textContent=x;}setTimeout(()=>{b.textContent='Copy';},2000);});
+function clearPay(){payBlob=null;$('payFile').value='';const p=$('payPrev');p.classList.add('hide');p.removeAttribute('src');}
+$('payFile').addEventListener('change',async()=>{
+  const f=$('payFile').files[0],er=$('payErr');er.textContent='';if(!f)return;
+  if(f.type&&!f.type.startsWith('image/')){clearPay();er.textContent='Please choose the screenshot image.';return;}
+  try{const b=await toJpeg(f);if(b.size<1500){clearPay();er.textContent='This image is too small or unclear. Upload the full screenshot.';return;}
+    payBlob=b;const p=$('payPrev');p.src=URL.createObjectURL(b);p.classList.remove('hide');}
+  catch(err){clearPay();er.textContent='Could not read this image. Please try again.';}
+});
+$('payForm').onsubmit=async e=>{e.preventDefault();
+  if(!sess||sess.role!=='student')return;
+  if(!payBlob){$('payErr').textContent='Upload the screenshot of your payment first.';return;}
+  $('payBtn').disabled=true;
+  try{const fd=new FormData();fd.append('payshot',payBlob,'payment.jpg');await api('pay_submit',undefined,fd);clearPay();payOpen=false;await refresh();}
+  catch(err){say(e.target,err.message,false);}
+  $('payBtn').disabled=false;
+};
+$('testBtn').onclick=()=>{testOpen=!testOpen;teacherRegOpen=false;render(sess);if(testOpen)$('auth').scrollIntoView({behavior:'smooth'});};
+$('ownerTeacherRegBtn').onclick=()=>{teacherRegOpen=!teacherRegOpen;testOpen=false;render(sess);if(teacherRegOpen)$('auth').scrollIntoView({behavior:'smooth'});};
+
+$('rc').addEventListener('change',()=>pickIdPhoto($('rc').files[0]));
+$('rf').addEventListener('change',()=>pickIdPhoto($('rf').files[0]));
+
+/* ---------- take photo with the phone camera (live camera in the page) ---------- */
+let camStream=null;
+function camStop(){if(camStream){camStream.getTracks().forEach(t=>t.stop());camStream=null;}$('camVid').srcObject=null;$('camBox').classList.add('hide');}
+$('camBtn').onclick=async()=>{
+  ferr('rimg','');
+  if(!window.isSecureContext||!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){$('rc').click();return;}
+  try{
+    camStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080}},audio:false});
+    const v=$('camVid');v.srcObject=camStream;$('camBox').classList.remove('hide');
+    try{await v.play();}catch(e){}
+  }catch(e){
+    camStop();
+    ferr('rimg','The camera could not open inside the browser. Allow camera permission for this site, or choose Camera in the phone window that opens, or use “Choose from gallery”.');
+    $('rc').click();
+  }
+};
+$('camCancel').onclick=camStop;
+$('camSnap').onclick=()=>{
+  const v=$('camVid'),w=v.videoWidth,h=v.videoHeight;
+  if(!w||!h)return;
+  const k=Math.min(1,1400/Math.max(w,h)),cv=document.createElement('canvas');
+  cv.width=Math.round(w*k);cv.height=Math.round(h*k);
+  cv.getContext('2d').drawImage(v,0,0,cv.width,cv.height);
+  cv.toBlob(b=>{camStop();if(!b){ferr('rimg','Could not take the photo. Please try again.');return;}pickIdPhoto(b);},'image/jpeg',0.92);
+};
+
+/* ---------- student register ---------- */
+$('register').onsubmit=async e=>{e.preventDefault();
+  const btn=$('regBtn');if(btn.disabled)return;
+  const v={n:$('rn').value.trim(),e:$('re').value.trim().toLowerCase(),p:$('rp').value.trim().replace(/^\+251/,'0'),id:fanVal(),g:$('rg').value,subs:[...document.querySelectorAll('input[name="rsub"]:checked')].map(x=>x.value),w:$('rw').value,w2:$('rw2').value};
+  let ok=true;const c=(k,bad,t)=>{ferr(k,bad?t:'');if(bad)ok=false;};
+  c('rn',v.n.length<3,'Enter your full name.');
+  c('re',!mail(v.e),'Enter a valid email address.');
+  c('rp',!/^09\d{8}$/.test(v.p),'Enter a valid phone number (09XXXXXXXX).');
+  c('rid',!fanOk(v.id),'Enter your correct 16-digit FAN (Fayda Alias Number), digits only.');
+  c('rimg',fanOk(v.id)&&!idBlob,'Take or choose a clear photo of the front of your National ID.');
+  c('rw',v.w.length<6,'Password must be at least 6 characters.');
+  c('rw2',v.w!==v.w2,'Passwords do not match.');
+  c('rg',!v.g,'Select your grade.');
+  c('rs',!v.subs.length,'Choose at least one subject.');
+  
+  if(!ok)return;
+  btn.disabled=true;btn.textContent='Creating account…';
+  try{
+    const fd=new FormData();
+    fd.append('name',v.n);fd.append('email',v.e);fd.append('phone',v.p);fd.append('fan',v.id);fd.append('grade',v.g);fd.append('password',v.w);
+    v.subs.forEach(s=>fd.append('subjects[]',s));
+    fd.append('idphoto',idBlob,'id.jpg');
+    
+    await api('register',undefined,fd);
+    e.target.reset();clearIdPhoto();$('idPhotoBox').classList.add('hide');$('idHint').classList.remove('hide');
+    if(sess&&sess.role==='owner'){say(e.target,'✅ Test student registered ('+v.e+'). Log out and log in with this email to see the student side.',true);loadUsers();}
+    else{showTab('login');$('le').value=v.e;say($('login'),'✅ Registered! You can log in now and use all lessons free for 15 days. (Galmeen kee milkaa\'eera. Guyyaa 15 bilisaan fayyadami.)',true);window.scrollTo(0,0);}
+  }catch(err){say(e.target,err.message,false);}
+  btn.disabled=false;btn.textContent='Create Student Account';
+};
+
+/* ---------- owner one-time setup ---------- */
+$('owner').onsubmit=async e=>{e.preventDefault();
+  const em=$('oe').value.trim().toLowerCase(),pw=$('op').value;
+  let ok=true;const c=(k,bad,t)=>{ferr(k,bad?t:'');if(bad)ok=false;};
+  c('oe',!mail(em),'Enter the owner email.');
+  c('op',!strongPw(pw),PW_RULE);
+  c('op2',pw!==$('op2').value,'Passwords do not match.');
+  if(!ok)return;
+  try{await api('owner_setup',{email:em,password:pw});e.target.reset();history.replaceState(null,'',location.pathname);await refresh();}
+  catch(err){say(e.target,err.message,false);}
+};
+
+/* ---------- teacher register ---------- */
+$('teacher').onsubmit=async e=>{e.preventDefault();
+  const em=$('te').value.trim().toLowerCase(),pw=$('tp').value;
+  let ok=true;const c=(k,bad,t)=>{ferr(k,bad?t:'');if(bad)ok=false;};
+  c('te',!mail(em),'Enter the email the owner added for you.');
+  c('tp',!strongPw(pw),PW_RULE);
+  c('tp2',pw!==$('tp2').value,'Passwords do not match.');
+  if(!ok)return;
+  const btn=e.target.querySelector('button.btn');btn.disabled=true;
+  try{await api('teacher_register',{email:em,password:pw});e.target.reset();teacherRegOpen=false;await refresh();if(sess&&sess.role==='owner'){say(e.target,'Teacher account created successfully. The owner is still logged in. The teacher can now log in on their own device using this email and password.',true);loadTeachers();}}
+  catch(err){say(e.target,err.message,false);}
+  btn.disabled=false;
+};
+
+/* ---------- login / logout ---------- */
+$('login').onsubmit=async e=>{e.preventDefault();
+  const em=$('le').value.trim().toLowerCase();
+  try{await api('login',{email:em,password:$('lw').value});e.target.reset();await refresh();}
+  catch(err){
+    if(err.code==='teacher_setup'){$('lw').value='';showTab('teacher');$('te').value=em;say($('teacher'),err.message,false);return;}
+    say(e.target,err.message,false);}
+};
+$('forgot').onclick=ev=>{ev.preventDefault();say($('login'),'Please ask the school owner to set a new password for you. (Owner: you can change it after you log in with the key button.)',false);};
+$('outBtn').onclick=async()=>{try{await api('logout',{});}catch(e){}render(null);};
+
+/* ---------- change password ---------- */
+$('pwBtn').onclick=()=>{$('pwCard').classList.toggle('hide');if(!$('pwCard').classList.contains('hide'))$('pc0').focus();};
+$('pcClose').onclick=()=>{$('pwCard').classList.add('hide');$('pwForm').reset();$('emForm').reset();$('pwForm').querySelector('.msg').className='msg';$('emForm').querySelector('.msg').className='msg';};
+$('emForm').onsubmit=async e=>{e.preventDefault();
+  if(!sess||sess.role!=='owner')return;
+  const em=$('em1').value.trim().toLowerCase(),cur=$('em0').value;
+  if(!mail(em)){say(e.target,'Enter a valid email address.',false);return;}
+  if(!cur){say(e.target,'Enter your current password.',false);return;}
+  try{await api('owner_email',{email:em,current:cur});e.target.reset();say(e.target,'✅ Owner email changed. Use the new email the next time you log in.',true);}
+  catch(err){say(e.target,err.message,false);}
+};
+$('pwForm').onsubmit=async e=>{e.preventDefault();
+  const a=$('pc0').value,b=$('pc1').value,c=$('pc2').value,stf=sess&&(sess.role==='owner'||sess.role==='teacher'),min=stf?8:6;
+  if(!a){say(e.target,'Enter your current password.',false);return;}
+  if(b.length<min){say(e.target,'The new password must be at least '+min+' characters.',false);return;}
+  if(stf&&!strongPw(b)){say(e.target,PW_RULE,false);return;}
+  if(b!==c){say(e.target,'The new passwords do not match.',false);return;}
+  try{await api('password_change',{current:a,password:b});e.target.reset();say(e.target,'✅ Password changed.',true);}
+  catch(err){say(e.target,err.message,false);}
+};
+
+/* ---------- session ---------- */
+async function refresh(){
+  let r;
+  try{r=await api('me');}
+  catch(err){$('boot').classList.remove('hide');$('boot').textContent=err.message;return;}
+  $('boot').classList.add('hide');
+  ownerExists=r.owner_exists;ownerTab();
+  render(r.user);
+}
+window.addEventListener('hashchange',ownerTab);
+
+/* ---------- add video (owner) ---------- */
+const isStaff=()=>!!sess&&(sess.role==='owner'||sess.role==='teacher');
+$('upForm').onsubmit=async e=>{e.preventDefault();
+  if(!isStaff())return;
+  const t=$('ut').value.trim(),url=$('uy').value.trim();
+  if(!t||!url){say(e.target,'Enter a title and the YouTube link.',false);return;}
+  $('upBtn').disabled=true;
+  try{
+    await api('video_add',{grade:$('ug').value,subject:$('us').value,title:t,url});
+    say(e.target,'Video added to Grade '+$('ug').value+'.',true);
+    $('ut').value='';$('uy').value='';loadLib();
+  }catch(err){say(e.target,err.message,false);}
+  $('upBtn').disabled=false;
+};
+
+/* ---------- add quiz (owner) ---------- */
+$('qForm').onsubmit=async e=>{e.preventDefault();
+  if(!isStaff())return;
+  const t=$('qt').value.trim(),url=$('qu').value.trim();
+  if(!t||!url){say(e.target,'Enter a quiz title and the Google Form link.',false);return;}
+  $('qBtn').disabled=true;
+  try{
+    await api('quiz_add',{grade:$('qg').value,subject:$('qs').value,title:t,url});
+    say(e.target,'Quiz posted to Grade '+$('qg').value+' › '+$('qs').value+'.',true);
+    $('qt').value='';$('qu').value='';loadLib();
+  }catch(err){say(e.target,err.message,false);}
+  $('qBtn').disabled=false;
+};
+
+function quizItem(q,own){
+  const w=document.createElement('div');w.className='quiz';
+  const h=document.createElement('h4');h.textContent='📝 '+q.title;
+  const m=document.createElement('div');m.className='meta';m.textContent=new Date(q.ts*1000).toLocaleDateString();
+  const r=document.createElement('div');r.className='row';
+  const op=document.createElement('a');op.className='btn sm';op.textContent='Open quiz ↗';op.href=q.url;op.target='_blank';op.rel='noopener';op.style.textDecoration='none';
+  const em=document.createElement('button');em.className='btn alt sm';em.textContent='Answer here';
+  em.onclick=()=>{
+    let f=w.querySelector('iframe');
+    if(f){f.remove();em.textContent='Answer here';return;}
+    f=document.createElement('iframe');f.className='qframe';f.title=q.title;
+    let src=q.url;
+    if(/docs\.google\.com\/forms\//.test(src)){try{const u=new URL(src);u.searchParams.set('embedded','true');src=u.href;}catch(e){}}
+    f.src=src;w.append(f);em.textContent='✕ Close';
+  };
+  r.append(op);
+  if(/docs\.google\.com\/forms\//.test(q.url))r.append(em);
+  if(own&&q.can_edit){
+    const x=document.createElement('button');x.className='btn del sm';x.textContent='🗑 Delete';
+    x.onclick=async()=>{if(!confirm('Delete quiz "'+q.title+'"?'))return;try{await api('quiz_delete',{id:q.id});loadLib();}catch(e){alert(e.message);}};
+    r.append(x);
+  }
+  w.append(h,m,r);
+  return w;
+}
+
+/* ---------- library ---------- */
+async function loadLib(){
+  try{libAll=(await api('videos')).videos;quizAll=(await api('quizzes')).quizzes;}
+  catch(err){$('lib').innerHTML='';const d=document.createElement('div');d.className='card';d.innerHTML='<span class="err"></span>';d.firstChild.textContent=err.message;$('lib').append(d);return;}
+  renderLib();
+}
+function go(g,s){nav={g,s,q:''};renderLib();window.scrollTo(0,0);}
+
+function editBox(v){
+  const f=document.createElement('div');f.className='editbox';
+  const add=(t,el)=>{const l=document.createElement('label');l.textContent=t;f.append(l,el);return el;};
+  const g=document.createElement('select');GR.forEach(x=>g.add(new Option('Grade '+x,x)));g.value=v.grade;
+  const sb=document.createElement('select');SUBJ.forEach(x=>sb.add(new Option(x,x)));sb.value=v.subject;
+  const t=document.createElement('input');t.value=v.title;
+  const y=document.createElement('input');y.type='url';y.value='https://youtu.be/'+v.youtube_id;
+  add('Grade',g);add('Subject',sb);add('Title',t);add('YouTube link',y);
+  const er=document.createElement('div');er.className='err';
+  const row=document.createElement('div');row.className='row';row.style.marginTop='10px';
+  const ok=document.createElement('button');ok.className='btn sm';ok.textContent='Save';
+  const no=document.createElement('button');no.type='button';no.className='btn alt sm';no.textContent='Cancel';
+  no.onclick=()=>f.remove();
+  ok.onclick=async()=>{
+    ok.disabled=true;er.textContent='';
+    try{await api('video_update',{id:v.id,grade:g.value,subject:sb.value,title:t.value.trim(),url:y.value.trim()});await loadLib();}
+    catch(e){er.textContent=e.message;ok.disabled=false;}
+  };
+  row.append(ok,no);f.append(er,row);
+  return f;
+}
+
+function commentBox(v,own,repaint){
+  const box=document.createElement('div');box.className='cbox';
+  const list=document.createElement('div'),er=document.createElement('div');er.className='err';box.append(list,er);
+  const mk=(tag,cls,txt)=>{const x=document.createElement(tag);if(cls)x.className=cls;if(txt!==undefined)x.textContent=txt;return x;};
+  const draw=async()=>{
+    let cs;
+    try{cs=(await api('comments',{video_id:v.id})).comments;}catch(e){list.textContent=e.message;return;}
+    v.cc=cs.length;v.cn=cs.filter(c=>!c.reply).length;repaint();
+    list.innerHTML='';
+    if(!cs.length)list.append(mk('div','empty',own?'No comments yet.':'No comments yet. Write the first question or comment.'));
+    cs.forEach(c=>{
+      const d=mk('div','cm'),wh=mk('div','who',c.name);
+      wh.append(mk('span','meta',' • '+new Date(c.ts*1000).toLocaleString()));
+      d.append(wh,mk('div','txt',c.text));
+      if(c.reply){const rp=mk('div','rp');rp.append(mk('div','who',(c.reply.role==='teacher'?'Teacher':'Owner')+' reply'),mk('div','txt',c.reply.text));d.append(rp);}
+      const row=mk('div','row');row.style.marginTop='6px';
+      if(own){
+        const rb=mk('button','btn alt sm',c.reply?'Edit reply':'Reply');
+        rb.onclick=()=>{
+          if(d.querySelector('.rbox'))return;
+          const f=mk('div','rbox');f.style.marginTop='6px';
+          const ta=mk('textarea');ta.maxLength=500;ta.value=c.reply?c.reply.text:'';ta.placeholder='Write your reply…';
+          const s=mk('button','btn sm','Send reply');s.style.marginTop='6px';
+          s.onclick=async()=>{s.disabled=true;er.textContent='';try{await api('comment_reply',{id:c.id,text:ta.value});await draw();}catch(e){er.textContent=e.message;s.disabled=false;}};
+          f.append(ta,s);d.append(f);ta.focus();
+        };
+        row.append(rb);
+      }
+      if(own||c.mine){
+        const x=mk('button','btn del sm','🗑 Delete');
+        x.onclick=async()=>{if(!confirm('Delete this comment?'))return;try{await api('comment_delete',{id:c.id});await draw();}catch(e){er.textContent=e.message;}};
+        row.append(x);
+      }
+      d.append(row);list.append(d);
+    });
+  };
+  if(!own){
+    const ta=mk('textarea');ta.maxLength=500;ta.placeholder='Write a comment or question… (max 500 characters)';ta.style.marginTop='8px';
+    const pb=mk('button','btn sm','Post comment');pb.style.marginTop='6px';
+    pb.onclick=async()=>{er.textContent='';const tx=ta.value.trim();if(!tx){er.textContent='Write something first.';return;}
+      pb.disabled=true;try{await api('comment_add',{video_id:v.id,text:tx});ta.value='';await draw();}catch(e){er.textContent=e.message;}pb.disabled=false;};
+    box.append(ta,pb);
+  }
+  draw();
+  return box;
+}
+
+function videoItem(v,own){
+  const w=document.createElement('div');w.className='vid';
+  const h=document.createElement('h4');h.textContent=v.title;
+  const m=document.createElement('div');m.className='meta';m.textContent=new Date(v.ts*1000).toLocaleDateString();
+  const r=document.createElement('div');r.className='row';
+  const pl=document.createElement('button');pl.className='btn sm';pl.textContent='▶ Watch';
+  pl.onclick=()=>{
+    let el=w.querySelector('iframe');
+    if(el){el.remove();pl.textContent='▶ Watch';return;}
+    el=document.createElement('iframe');
+    el.src='https://www.youtube-nocookie.com/embed/'+encodeURIComponent(v.youtube_id)+'?rel=0&autoplay=1';
+    el.allow='accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; fullscreen';
+    el.setAttribute('allowfullscreen','');el.referrerPolicy='strict-origin-when-cross-origin';el.title=v.title;
+    el.style.cssText='width:100%;aspect-ratio:16/9;border:0;border-radius:8px;margin-top:8px;background:#000';
+    w.append(el);pl.textContent='✕ Close';
+  };
+  const wb=document.createElement('button');wb.className='btn alt sm';
+  const paint=()=>{wb.textContent=v.watched?'✓ Watched':'Mark as watched';wb.classList.toggle('done',!!v.watched);};
+  paint();
+  wb.onclick=async()=>{wb.disabled=true;
+    try{await api('watch',{id:v.id,watched:!v.watched});v.watched=!v.watched;paint();}
+    catch(e){alert(e.message);}
+    wb.disabled=false;};
+  const cb=document.createElement('button');cb.className='btn alt sm';
+  const cbPaint=()=>{cb.textContent='💬 Comments'+(own?' ('+(v.cc||0)+(v.cn?' • '+v.cn+' to reply':'')+')':(v.cc?' ('+v.cc+')':''));};cbPaint();
+  cb.onclick=()=>{const old=w.querySelector('.cbox');if(old){old.remove();return;}w.append(commentBox(v,own,cbPaint));};
+  r.append(pl,wb,cb);
+  if(own&&v.can_edit){
+    const ed=document.createElement('button');ed.className='btn alt sm';ed.textContent='✎ Edit';
+    ed.onclick=()=>{const old=w.querySelector('.editbox');if(old){old.remove();return;}w.append(editBox(v));};
+    const x=document.createElement('button');x.className='btn del sm';x.textContent='🗑 Delete';
+    x.onclick=async()=>{if(!confirm('Delete "'+v.title+'"? This cannot be undone.'))return;
+      try{await api('video_delete',{id:v.id});loadLib();}catch(e){alert(e.message);}};
+    r.append(ed,x);
+  }
+  w.append(h,m,r);
+  return w;
+}
+
+function renderLib(){
+  if(!sess)return;
+  const lib=$('lib');lib.innerHTML='';
+  const own=sess.role==='owner'||sess.role==='teacher';
+  if(!own&&nav.g!==sess.grade)nav.g=sess.grade;
+  const cnt=(g,sb)=>libAll.filter(v=>v.grade===g&&(!sb||v.subject===sb)).length;
+  const done=(g,sb)=>libAll.filter(v=>v.grade===g&&(!sb||v.subject===sb)&&v.watched).length;
+  const bar=(title,backs)=>{
+    const c=document.createElement('div');c.className='crumb';
+    backs.forEach(([t,fn])=>{const b=document.createElement('button');b.className='btn alt sm';b.textContent=t;b.onclick=fn;c.append(b);});
+    const h=document.createElement('h3');h.textContent=title;c.append(h);lib.append(c);
+  };
+  const grid=()=>{const g=document.createElement('div');g.className='grid';lib.append(g);return g;};
+  const pk=(gr,label,sub,fn,mine)=>{
+    const b=document.createElement('button');b.className='pick'+(mine?' mine':'');b.textContent=label;
+    const sm=document.createElement('small');sm.textContent=sub;b.append(sm);b.onclick=fn;gr.append(b);
+  };
+  const vids=n=>n+(n===1?' video':' videos');
+  if(!nav.g){
+    bar('Choose a grade',[]);
+    const gr=grid();
+    const order=own?GR:[sess.grade,...GR.filter(g=>g!==sess.grade)];
+    order.forEach(g=>{const mine=!own&&g===sess.grade;pk(gr,'Grade '+g,vids(cnt(g))+(mine?' • your grade':''),()=>go(g,null),mine);});
+    return;
+  }
+  if(!nav.s){
+    bar('Grade '+nav.g+' – choose a subject',own?[['← Change grade',()=>go(null,null)]]:[]);
+    const gr=grid();
+    const mySubs=own?SUBJ:(sess.subjects&&sess.subjects.length?SUBJ.filter(x=>sess.subjects.includes(x)):SUBJ);
+    mySubs.forEach(sb=>{const n=cnt(nav.g,sb),nq=quizAll.filter(q=>q.grade===nav.g&&q.subject===sb).length;pk(gr,SICON[sb]+' '+sb,vids(n)+(n?' • '+done(nav.g,sb)+' watched':'')+(nq?' • '+nq+(nq===1?' quiz':' quizzes'):''),()=>go(nav.g,sb));});
+    return;
+  }
+  bar('Grade '+nav.g+' › '+nav.s,own?[['← Change subject',()=>go(nav.g,null)],['⌂ Change grade',()=>go(null,null)]]:[['← Change subject',()=>go(nav.g,null)]]);
+  const list=libAll.filter(v=>v.grade===nav.g&&v.subject===nav.s);
+  const box=document.createElement('div');box.className='card';
+  if(list.length){
+    const d=list.filter(v=>v.watched).length;
+    const pm=document.createElement('div');pm.className='meta';pm.textContent=d+' of '+list.length+' watched';
+    const pr=document.createElement('div');pr.className='prog';const pi=document.createElement('i');pi.style.width=Math.round(d*100/list.length)+'%';pr.append(pi);
+    box.append(pm,pr);
+  }
+  const q=document.createElement('input');q.type='search';q.placeholder='Search videos…';q.value=nav.q||'';q.style.marginTop='10px';
+  if(list.length>3)box.append(q);
+  const lb=document.createElement('div');box.append(lb);
+  const draw=()=>{
+    nav.q=q.value;lb.innerHTML='';
+    const t=q.value.trim().toLowerCase();
+    const items=list.filter(v=>!t||v.title.toLowerCase().includes(t));
+    if(!items.length){const p=document.createElement('div');p.className='empty';p.textContent=list.length?'No video matches your search.':'No videos yet.';lb.append(p);return;}
+    items.forEach(v=>lb.append(videoItem(v,own)));
+  };
+  q.oninput=draw;draw();
+  lib.append(box);
+  const qs=quizAll.filter(x=>x.grade===nav.g&&x.subject===nav.s);
+  const qb=document.createElement('div');qb.className='card';
+  const qh=document.createElement('h3');qh.style.margin='0 0 4px';qh.textContent='📝 Quizzes (Gaaffii)';qb.append(qh);
+  if(qs.length)qs.forEach(x=>qb.append(quizItem(x,own)));
+  else{const p=document.createElement('div');p.className='empty';p.textContent=own?'No quiz yet. Use “Add Quiz – Google Form” above to post one here.':'No quiz yet.';qb.append(p);}
+  lib.append(qb);
+}
+
+/* ---------- teachers list (owner) ---------- */
+let teachersAll=[];
+async function loadTeachers(){
+  const box=$('tlist');
+  if(!sess||sess.role!=='owner'){box.innerHTML='';teachersAll=[];return;}
+  try{teachersAll=(await api('teachers')).teachers;}
+  catch(e){teachersAll=[];box.innerHTML='';const d=document.createElement('div');d.className='empty err';d.textContent='Could not load teachers.';box.append(d);return;}
+  drawTeachers();
+}
+function drawTeachers(){
+  const box=$('tlist');box.innerHTML='';
+  const reg=teachersAll.filter(t=>t.registered).length;
+  $('tsum').textContent='Teachers ('+teachersAll.length+')'+(teachersAll.length?' • '+reg+' registered':'');
+  if(!teachersAll.length){const d=document.createElement('div');d.className='empty';d.textContent='No teacher emails added yet.';box.append(d);return;}
+  teachersAll.forEach(t=>{
+    const w=document.createElement('div');w.className='vid';
+    const h=document.createElement('h4');h.textContent=t.email;h.style.wordBreak='break-all';
+    const bd=document.createElement('span');bd.className='badge '+(t.registered?'approved':'pending');bd.textContent=t.registered?'✓ Registered':'⏳ Waiting to register';h.append(bd);
+    const m=document.createElement('div');m.className='meta';m.textContent='Added '+new Date(t.ts*1000).toLocaleDateString();
+    const r=document.createElement('div');r.className='row';
+    if(t.registered){
+      const pw=document.createElement('button');pw.className='btn alt sm';pw.textContent='🔑 New password';
+      pw.onclick=async()=>{
+        const p=prompt('Type a new password for "'+t.email+'" (at least 8 characters, letters and numbers):');
+        if(p===null)return;
+        if(!strongPw(p)){alert(PW_RULE);return;}
+        try{await api('teacher_password',{id:t.id,password:p});alert('Password changed. Tell the teacher the new password.');}catch(e){alert(e.message);}
+      };
+      r.append(pw);
+    }
+    const x=document.createElement('button');x.className='btn del sm';x.textContent='🗑 Remove';
+    x.onclick=async()=>{
+      if(!confirm('Remove "'+t.email+'"? '+(t.registered?'Their teacher account will be deleted and they can no longer log in.':'They will not be able to register.')))return;
+      try{await api('teacher_remove',{id:t.id});loadTeachers();}catch(e){alert(e.message);}
+    };
+    r.append(x);w.append(h,m,r);box.append(w);
+  });
+}
+$('tAddForm').onsubmit=async e=>{e.preventDefault();
+  if(!sess||sess.role!=='owner')return;
+  const em=$('tae').value.trim().toLowerCase();
+  if(!mail(em)){say(e.target,'Enter a valid teacher email address.',false);return;}
+  $('taBtn').disabled=true;
+  try{await api('teacher_add',{email:em});$('tae').value='';say(e.target,'✅ Teacher email added. Tell the teacher to open “Teacher Register” and create a password with this email.',true);await loadTeachers();$('teachers').querySelector('details').open=true;}
+  catch(err){say(e.target,err.message,false);}
+  $('taBtn').disabled=false;
+};
+
+/* ---------- students list (owner) ---------- */
+async function loadUsers(){
+  const box=$('ulist');
+  if(!sess||sess.role!=='owner'){box.innerHTML='';usersAll=[];return;}
+  box.innerHTML='<div class="empty">Loading…</div>';
+  try{usersAll=(await api('students')).students;}
+  catch(e){usersAll=[];box.innerHTML='';const d=document.createElement('div');d.className='empty err';d.textContent='Could not load students.';box.append(d);return;}
+  drawUsers();
+}
+function drawUsers(){
+  const box=$('ulist');box.innerHTML='';
+  const t=$('usearch').value.trim().toLowerCase(),g=$('ugrade').value,st=$('ustatus').value;
+  const rank={pending:0,trial:1,rejected:2,approved:3};
+  const list=usersAll.filter(u=>(!g||u.grade===g)&&(!st||u.status===st)&&(!t||[u.name,u.email,u.phone,u.fan].some(x=>String(x||'').toLowerCase().includes(t)))).sort((a,b)=>(rank[a.status]-rank[b.status])||(b.ts-a.ts));
+  const np=usersAll.filter(u=>u.status==='pending').length;
+  $('usum').textContent='Students ('+(list.length===usersAll.length?usersAll.length:list.length+' of '+usersAll.length)+')'+(np?' • ⏳ '+np+' waiting for payment check':'');
+  if(np)$('users').querySelector('details').open=true;
+  if(!list.length){box.innerHTML='<div class="empty">'+(usersAll.length?'No student matches.':'No students yet.')+'</div>';return;}
+  list.forEach(u=>{
+    const w=document.createElement('div');w.className='vid';
+    const h=document.createElement('h4');h.textContent=u.name||'(no name)';
+    const left=Math.ceil((u.trial_end-Date.now()/1000)/86400),bd=document.createElement('span');
+    let bk=u.status,bt={pending:'⏳ Payment not checked',approved:'✓ Approved',rejected:'✕ Rejected'}[u.status];
+    if(u.status==='trial'){if(left>0)bt='🆓 Free trial ('+left+(left===1?' day':' days')+' left)';else{bk='rejected';bt='⛔ Trial ended - not paid';}}
+    bd.className='badge '+bk;bd.textContent=bt;h.append(bd);
+    const m=document.createElement('div');m.className='meta';
+    const rows=[['Full name',u.name],['Email',u.email],['Phone',u.phone],['National ID (FAN)',u.fan],['Grade',u.grade],['Subjects',(u.subjects||[]).join(', ')],['Registered',new Date(u.ts*1000).toLocaleString()],['Free trial ends',new Date(u.trial_end*1000).toLocaleDateString()],['Password','🔒 hidden (stored in this browser)']];
+    rows.forEach(([k,val])=>{const d=document.createElement('div');const bb=document.createElement('b');bb.textContent=k+': ';d.append(bb,document.createTextNode(val||'-'));m.append(d);});
+    const im=document.createElement('img');im.alt='National ID';
+    im.style.cssText='width:100%;max-height:50vh;object-fit:contain;border-radius:8px;margin:8px 0;background:#000;display:none';
+    if(u.has_photo){im.onload=()=>{im.style.display='block';};im.src=u.photo||'api.php?action=photo&id='+u.id;}
+    const pl=document.createElement('div');pl.className='meta';pl.innerHTML='<b>e-Birr payment screenshot:</b>';
+    const ps=document.createElement('img');ps.alt='e-Birr payment screenshot';
+    ps.style.cssText='width:100%;max-height:60vh;object-fit:contain;border-radius:8px;margin:4px 0 8px;background:#000;display:block';
+    if(u.payshot)ps.src=u.payshot;else{ps.remove();pl.append(document.createTextNode(' none sent yet'));}
+    const r=document.createElement('div');r.className='row';
+    const setSt=async(s,ask)=>{if(ask&&!confirm(ask))return;try{await api('student_status',{id:u.id,status:s});loadUsers();}catch(e){alert(e.message);}};
+    if(u.status!=='approved'){const ap=document.createElement('button');ap.className='btn sm';ap.textContent='✓ Approve payment';ap.onclick=()=>setSt('approved');r.append(ap);}
+    if(u.status!=='rejected'){const rj=document.createElement('button');rj.className='btn alt sm';rj.textContent='✕ Reject payment';rj.onclick=()=>setSt('rejected','Reject the payment of "'+u.name+'"? After their free trial they will not be able to use the lessons.');r.append(rj);}
+    const pw=document.createElement('button');pw.className='btn alt sm';pw.textContent='🔑 New password';
+    pw.onclick=async()=>{
+      const p=prompt('Type a new password for "'+u.name+'" (at least 6 characters):');
+      if(p===null)return;
+      if(p.length<6){alert('Password must be at least 6 characters.');return;}
+      try{await api('student_password',{id:u.id,password:p});alert('Password changed. Tell the student the new password.');}catch(e){alert(e.message);}
+    };
+    const rs=document.createElement('button');rs.className='btn alt sm';rs.textContent='↺ Reset (register again)';
+    rs.onclick=async()=>{
+      if(!confirm('Reset "'+u.name+'"? Their profile and ID photo are deleted and they can register again.'))return;
+      try{await api('student_delete',{id:u.id,mode:'reset'});loadUsers();}catch(e){alert(e.message);}
+    };
+    const x=document.createElement('button');x.className='btn del sm';x.textContent='🗑 Remove';
+    x.onclick=async()=>{
+      if(!confirm('Remove "'+u.name+'"? They will lose access to all videos.'))return;
+      try{await api('student_delete',{id:u.id,mode:'remove'});loadUsers();}catch(e){alert(e.message);}
+    };
+    r.append(pw,rs,x);
+    w.append(h,m,im,pl);if(u.payshot)w.append(ps);w.append(r);box.append(w);
+  });
+}
+$('usearch').addEventListener('input',drawUsers);
+$('ugrade').addEventListener('change',drawUsers);
+$('ustatus').addEventListener('change',drawUsers);
+
+function drawPay(){
+  const s=sess,bar=$('trialBar'),card=$('payCard');
+  bar.classList.add('hide');card.classList.add('hide');
+  if(!s||s.role!=='student'||s.status==='approved')return;
+  const pend=s.status==='pending',lock=!s.access,left=s.trial_left;
+  if(!lock){
+    bar.innerHTML='';
+    const a=document.createElement('b');a.textContent='🆓 Free trial: '+left+(left===1?' day':' days')+' left. ';
+    const m=document.createElement('span');m.textContent=pend?'Your payment was sent and is waiting for the owner to approve it.':'After the trial you need to pay '+FEE+' birr. (Yeroon bilisaa guyyaa '+left+' hafeera.)';
+    bar.append(a,m);
+    if(!pend){const b=document.createElement('button');b.className='btn alt sm';b.style.marginLeft='8px';b.textContent=payOpen?'Close':'Pay now';b.onclick=()=>{payOpen=!payOpen;drawPay();};bar.append(b);}
+    bar.classList.remove('hide');
+  }
+  let title,text;
+  if(pend){title='⏳ Payment is being checked';text='Your payment screenshot was sent. You can use the lessons again after the owner approves it. (Kaffaltiin kee mirkanaa\'aa jira.)';}
+  else if(s.status==='rejected'){title='❌ Payment not accepted';text='Your last payment was not accepted. Please pay '+FEE+' birr and upload a clear screenshot.';}
+  else if(lock){title='⛔ Your 15-day free trial has ended';text='Pay '+FEE+' birr and upload the screenshot. After the owner approves your payment you can use all lessons again. (Yeroon bilisaa guyyaa 15 xumurameera. Birr '+FEE+' kaffalii screenshot ol kaa\'i.)';}
+  else{title='💳 Pay '+FEE+' birr';text='Pay and upload the screenshot. The owner will approve it.';}
+  $('payTitle').textContent=title;$('payText').textContent=text;
+  $('payHost').innerHTML=payBoxHtml();
+  $('payForm').classList.toggle('hide',pend);
+  card.classList.toggle('hide',!(lock||(payOpen&&!pend)));
+}
+
+/* ---------- direct owner / teacher / student messaging ---------- */
+let messageContacts=[],activeMessageContact='';
+async function loadMessageContacts(preferred){
+  if(!sess)return;
+  const sel=$('msgContact');
+  try{
+    messageContacts=(await api('message_contacts')).contacts||[];
+    sel.innerHTML='';
+    if(!messageContacts.length){sel.add(new Option('No contacts available',''));activeMessageContact='';$('msgThread').innerHTML='<div class="empty">No conversations are available yet.</div>';return;}
+    messageContacts.forEach(c=>{
+      const label=c.role==='student'?(c.name+' • Student'+(c.grade?' • Grade '+c.grade:'')):c.role==='teacher'?(c.name+' • Teacher'):(c.name+' • Owner');
+      sel.add(new Option(label,c.id));
+    });
+    const wanted=preferred||activeMessageContact;
+    activeMessageContact=messageContacts.some(c=>String(c.id)===String(wanted))?String(wanted):String(messageContacts[0].id);
+    sel.value=activeMessageContact;
+    await loadMessageThread();
+  }catch(e){$('msgThread').textContent=e.message;sel.innerHTML='';}
+}
+async function loadMessageThread(){
+  if(!sess||!activeMessageContact)return;
+  const box=$('msgThread');box.innerHTML='<div class="empty">Loading messages…</div>';
+  try{
+    const rows=(await api('message_list',{contact_id:Number(activeMessageContact)})).messages||[];
+    box.innerHTML='';
+    if(!rows.length){const d=document.createElement('div');d.className='empty';d.textContent='No messages yet. Start the conversation below.';box.append(d);}
+    rows.forEach(m=>{
+      const item=document.createElement('div');item.className='cm';
+      const who=document.createElement('div');who.className='who';
+      who.textContent=(m.from_id===sess.id?'You':m.from_name)+' • '+(m.from_role==='owner'?'Owner':m.from_role==='teacher'?'Teacher':'Student');
+      const when=document.createElement('span');when.className='meta';when.textContent=' • '+new Date(m.ts*1000).toLocaleString();who.append(when);
+      const body=document.createElement('div');body.className='txt';body.textContent=m.text;
+      item.append(who,body);box.append(item);
+    });
+    box.scrollTop=box.scrollHeight;
+  }catch(e){box.innerHTML='';const d=document.createElement('div');d.className='empty err';d.textContent=e.message;box.append(d);}
+}
+$('msgContact').addEventListener('change',async()=>{
+  activeMessageContact=$('msgContact').value;await loadMessageThread();
+});
+$('msgForm').onsubmit=async e=>{
+  e.preventDefault();
+  if(!sess||!activeMessageContact)return;
+  const btn=$('msgSend'),tx=$('msgText').value.trim();
+  if(!tx){$('msgNotice').className='msg bad';$('msgNotice').textContent='Write a message first.';return;}
+  btn.disabled=true;$('msgNotice').className='msg';$('msgNotice').textContent='';
+  try{
+    await api('message_send',{contact_id:Number(activeMessageContact),text:tx});
+    $('msgText').value='';$('msgNotice').className='msg ok';$('msgNotice').textContent='Message sent successfully.';
+    await loadMessageThread();
+  }catch(err){$('msgNotice').className='msg bad';$('msgNotice').textContent=err.message;}
+  btn.disabled=false;
+};
+
+function render(s){
+  sess=s;
+  const on=!!s,ownerOk=s?.role==='owner',staffOk=ownerOk||s?.role==='teacher',lock=s?.role==='student'&&!s.access;
+  if(!on){nav={g:null,s:null,q:''};payOpen=false;}
+  if(!ownerOk){$('ulist').innerHTML='';$('usum').textContent='Students';usersAll=[];testOpen=false;}
+  $('users').classList.toggle('hide',!ownerOk);
+  $('messages').classList.toggle('hide',!on);
+  if(ownerOk){loadUsers();loadTeachers();}else{$('tlist').innerHTML='';teachersAll=[];}
+  if(on)loadMessageContacts();else{messageContacts=[];activeMessageContact='';$('msgThread').innerHTML='<div class="empty">Log in to view messages.</div>';$('msgContact').innerHTML='';$('msgText').value='';$('msgNotice').className='msg';}
+  $('teachers').classList.toggle('hide',!ownerOk);
+  $('emForm').classList.toggle('hide',!ownerOk);
+  $('auth').classList.toggle('hide',on&&!(ownerOk&&(testOpen||teacherRegOpen)));
+  $('tabs').classList.toggle('hide',on&&!(ownerOk&&(testOpen||teacherRegOpen)));
+  if(ownerOk&&testOpen)showTab('register');
+  if(ownerOk&&teacherRegOpen)showTab('teacher');
+  $('ownerTest').classList.toggle('hide',!ownerOk);
+  $('testBtn').textContent=testOpen?'Close test registration':'Register as a student (test)';
+  $('intro').classList.toggle('hide',on);
+  $('lib').classList.toggle('hide',!on||lock);
+  $('upload').classList.toggle('hide',!staffOk);
+  $('qupload').classList.toggle('hide',!staffOk);
+  $('outBtn').classList.toggle('hide',!on);
+  $('pwBtn').classList.toggle('hide',!on);
+  if(!on){$('pwCard').classList.add('hide');$('pwForm').reset();$('emForm').reset();}
+  $('who').textContent=on?(ownerOk?'Owner':s.role==='teacher'?'Teacher':s.name+' • Grade '+s.grade):'';
+  idleReset();
+  drawPay();
+  if(!on){$('lib').innerHTML='';showTab('login');}
+  else if(!lock)loadLib();
+}
+
+/* auto log-out of owner/teacher after 30 minutes without activity */
+let idleT=null;
+function idleReset(){clearTimeout(idleT);if(sess&&(sess.role==='owner'||sess.role==='teacher'))idleT=setTimeout(async()=>{try{await api('logout',{});}catch(e){}render(null);say($('login'),'You were logged out after 30 minutes without activity. Please log in again.',false);},30*60000);}
+['click','keydown','touchstart','scroll'].forEach(ev=>document.addEventListener(ev,idleReset,{passive:true}));
+
+refresh();
+</script>
+</body>
+</html>
